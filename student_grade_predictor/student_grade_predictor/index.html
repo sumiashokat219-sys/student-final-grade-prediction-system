@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Academic Analytics Portal</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #151f32;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-red: #f87171;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #22314d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-primary); min-height: 100vh; padding: 40px 20px; }
+
+        .dashboard-wrapper { max-width: 1200px; margin: 0 auto; }
+
+        header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;}
+        header h1 { font-size: 26px; font-weight: 700; color: var(--text-primary); }
+        header h1 span { color: var(--accent-blue); }
+        .badge { background: #1e293b; padding: 6px 14px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border); color: var(--accent-blue); font-weight: 600;}
+
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
+
+        .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .card-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+        .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: span 2; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+        input { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 15px; }
+        input:focus { outline: none; border-color: var(--accent-blue); }
+
+        button { width: 100%; padding: 14px; background: var(--accent-blue); color: #0b0f19; border: none; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.2s, background 0.2s; text-transform: uppercase; letter-spacing: 0.5px;}
+        button:hover { background: #7dd3fc; transform: translateY(-1px); }
+
+        .placeholder-text { text-align: center; padding: 140px 0; color: var(--text-secondary); font-style: italic; font-size: 14px; }
+        .analysis-display { display: none; }
+
+        .score-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .metric-block { text-align: center; padding: 25px; background: #0f172a; border-radius: 10px; border: 1px solid var(--border); }
+        .full-row-block { grid-column: span 2; display: flex; justify-content: space-around; align-items: center; background: #111c30; border: 1px solid #2563eb; }
+
+        .metric-label { font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 5px;}
+        .metric-data { font-size: 34px; font-weight: 800; color: var(--text-primary); }
+        .metric-data.pass { color: var(--accent-green); }
+        .metric-data.fail { color: var(--accent-red); }
+        .metric-data.letter { color: var(--accent-blue); font-size: 52px; }
+        .metric-data.grand-total { color: #f59e0b; font-size: 42px; }
+
+        .system-logs { background: #0f172a; border-radius: 8px; padding: 15px; font-family: monospace; font-size: 12px; color: #a7f3d0; margin-top: 25px; border-left: 3px solid var(--accent-green); line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <header>
+        <h1>Academic Analytics & <span>AI Predictor Panel</span></h1>
+        <div class="badge">Model: Random Forest Regressor Pipeline</div>
+    </header>
+
+    <div class="grid-layout">
+        <div class="card">
+            <div class="card-title">⚙️ Data Entry Vector</div>
+            <div id="metricsForm">
+                <div class="inputs-grid">
+                    <div class="form-group full-width">
+                        <label>Attendance Percentage Evaluation (0 - 100%)</label>
+                        <input type="number" id="attendance_percentage" min="0" max="100" placeholder="e.g. 80">
+                    </div>
+                    <div class="form-group">
+                        <label>Assignment Marks</label>
+                        <input type="number" id="assignment_marks" placeholder="e.g. 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Quiz Marks</label>
+                        <input type="number" id="quiz_marks" placeholder="e.g. 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Midterm Examination Mark</label>
+                        <input type="number" id="midterm_marks" placeholder="e.g. 9">
+                    </div>
+                    <div class="form-group">
+                        <label>Practical Assessment Lab Mark</label>
+                        <input type="number" id="practical_marks" placeholder="e.g. 16">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Theory Examination Mark</label>
+                        <input type="number" id="theory_marks" placeholder="e.g. 21">
+                    </div>
+                </div>
+                <button type="button" onclick="runAiPrediction()">Execute Prediction Sequence</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📊 Predicted Student Final Grades</div>
+
+            <div id="panelPlaceholder" class="placeholder-text">
+                Awaiting matrix inputs. Provide scores and execute the dataset processing sequence to initialize neural engine interpretation.
+            </div>
+
+            <div id="analysisDisplay" class="analysis-display">
+                <div class="score-row">
+                    <div class="metric-block full-row-block">
+                        <div>
+                            <div class="metric-label" style="color: #f59e0b;">Calculated Final Grade</div>
+                            <div class="metric-data grand-total" id="outScore">0.0%</div>
+                        </div>
+                        <div>
+                            <div class="metric-label">Letter Designation</div>
+                            <div class="metric-data letter" id="outLetter">-</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-block full-row-block" style="background: #0f172a; border-color: var(--border);">
+                        <div>
+                            <div class="metric-label">Academic Status</div>
+                            <div class="metric-data" id="outStatus">WAITING</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; font-weight: 500; font-size: 15px; color: var(--text-secondary);">
+                    Performance Evaluation Tier: <span id="outTier" style="color: white; font-weight: 700;">-</span>
+                </div>
+
+                <div class="system-logs" id="sysLogs">
+                    [SYSTEM] Awaiting execution matrix arrays.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function runAiPrediction() {
+        console.log("🟢 BUTTON CLICKED! Starting connection sequence...");
+
+        const payload = {
+            attendance_percentage: parseFloat(document.getElementById('attendance_percentage').value || 0),
+            assignment_marks: parseFloat(document.getElementById('assignment_marks').value || 0),
+            quiz_marks: parseFloat(document.getElementById('quiz_marks').value || 0),
+            midterm_marks: parseFloat(document.getElementById('midterm_marks').value || 0),
+            practical_marks: parseFloat(document.getElementById('practical_marks').value || 0),
+            theory_marks: parseFloat(document.getElementById('theory_marks').value || 0)
+        };
+
+        console.log("📤 Packaging data payload:", payload);
+
+        // Try primary IP lane first
+        let targets = [
+            'http://127.0.0.1:8000/predict',
+            'http://localhost:8000/predict'
+        ];
+
+        let success = false;
+
+        for (let url of targets) {
+            try {
+                console.log(`🔗 Attempting routing connection via: ${url}`);
+                const serverResponse = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (serverResponse.ok) {
+                    const dataPackage = await serverResponse.json();
+                    console.log("📥 Connection Established! Response Ingested:", dataPackage);
+
+                    if (dataPackage.success) {
+                        document.getElementById('panelPlaceholder').style.display = 'none';
+                        document.getElementById('analysisDisplay').style.display = 'block';
+
+                        const metrics = dataPackage.metrics;
+                        document.getElementById('outScore').innerText = metrics.final_score + '%';
+                        document.getElementById('outLetter').innerText = metrics.letter_grade;
+                        document.getElementById('outTier').innerText = metrics.performance_tier;
+
+                        const statusElement = document.getElementById('outStatus');
+                        statusElement.innerText = metrics.status;
+                        statusElement.className = "metric-data " + (metrics.status === "PASS" ? "pass" : "fail");
+
+                        document.getElementById('sysLogs').innerHTML =
+                            `[LOG] Data packet match confirmed across all channels.<br>` +
+                            `[AI REGRESSOR CORE] Evaluated vectors successfully.<br>` +
+                            `[AGGREGATOR] Predicted Student Performance Summary Total: ${metrics.final_score}%.`;
+
+                        success = true;
+                        break; // Exit connection loop on success
+                    }
+                }
+            } catch (err) {
+                console.warn(`⚠️ Routing lane failed on ${url}. Shifting adapters...`);
+            }
+        }
+
+        if (!success) {
+            console.error("❌ Both routing configurations were rejected by local firewall settings.");
+            alert("Connection Refused. Please restart api.py in your terminal window.");
+        }
+    }
+</script>
+
+</body>
+</html>
