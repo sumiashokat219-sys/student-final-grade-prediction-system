@@ -1,0 +1,16 @@
+
+> the-edu-assist-web@0.0.1 dev
+> astro dev
+
+08:26:59 [vite] connected.
+08:27:02 [types] Generated 1ms
+08:27:02 [vite] connected.
+08:27:02 [vite] Re-optimizing dependencies because lockfile has changed
+ astro  v7.0.3 ready in 2713 ms
+┃ Local    http://localhost:4321/
+┃ Network  use --host to expose
+08:27:02 watching for file changes...
+08:27:10 [200] HEAD / 57ms
+08:27:47 [200] / 9ms
+08:27:48 [200] / 9ms
+08:27:51 [200] / 4ms
